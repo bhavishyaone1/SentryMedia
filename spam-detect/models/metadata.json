@@ -1,0 +1,24 @@
+{
+    "model_name": "Logistic Regression",
+    "metrics": {
+        "accuracy": 0.9802690582959641,
+        "precision": 0.9379310344827586,
+        "recall": 0.912751677852349,
+        "f1_score": 0.9251700680272109,
+        "confusion_matrix": [
+            [
+                957,
+                9
+            ],
+            [
+                13,
+                136
+            ]
+        ]
+    },
+    "class_balance": {
+        "ham": 4825,
+        "spam": 747
+    },
+    "total_records": 5572
+}

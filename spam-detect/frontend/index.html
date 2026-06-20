@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentryMedia - Text, Image & Video Forensic Detector</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-dot">•</span>
+                <h1>Sentry<span class="accent-text">Media</span></h1>
+            </div>
+            
+            <!-- Modality Navigation Tabs -->
+            <nav class="modality-tabs">
+                <button class="tab-btn active" data-tab="text">
+                    <i class="fa-solid fa-align-left"></i> Text Scanner
+                </button>
+                <button class="tab-btn" data-tab="image">
+                    <i class="fa-solid fa-image"></i> Image Forensics
+                </button>
+                <button class="tab-btn" data-tab="video">
+                    <i class="fa-solid fa-video"></i> Video Forensics
+                </button>
+            </nav>
+
+            <div class="header-badges">
+                <span class="badge privacy-badge" style="background-color: var(--primary-light); color: var(--primary); border: 1px solid rgba(16, 185, 129, 0.2); margin-right: 0.5rem;">
+                    <i class="fa-solid fa-user-shield"></i> Privacy Mode: Active (No Data Saved)
+                </span>
+                <span class="badge model-badge" id="active-model-name">
+                    <i class="fa-solid fa-brain"></i> Model: Loading...
+                </span>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="glow-orb"></div>
+            <div class="hero-content">
+                <h1 class="hero-title">Verifying digital integrity with <span class="accent-text">AI</span>.</h1>
+                <p class="hero-subtitle">An executive-grade forensics scanner to inspect text language patterns, compute image compression differences (ELA), and detect video container manipulation signatures.</p>
+                <div class="hero-actions">
+                    <a href="#console-anchor" class="hero-btn primary-btn">Launch Console</a>
+                    <a href="#dashboard-anchor" class="hero-btn secondary-btn">View Metrics</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modalities Grid ("Our Process" style) -->
+        <section class="modalities-section">
+            <div class="section-header-centered">
+                <span class="section-tag">Analysis Engines</span>
+                <h2 class="section-title">Forensic Modalities</h2>
+            </div>
+            <div class="modalities-grid">
+                <div class="modality-card active" data-tab-link="text">
+                    <div class="modality-num">01. Text Scan</div>
+                    <h3>SMS / Text Classifier</h3>
+                    <p>Identify spam, phishing, and fraudulent patterns using an explainable Logistic Regression vector pipeline.</p>
+                    <span class="modality-arrow"><i class="fa-solid fa-arrow-right-long"></i></span>
+                </div>
+                <div class="modality-card" data-tab-link="image">
+                    <div class="modality-num">02. Image ELA</div>
+                    <h3>Image Forensics</h3>
+                    <p>Detect digital manipulation, resaving artifacts, and metadata signatures via Error Level Analysis (ELA).</p>
+                    <span class="modality-arrow"><i class="fa-solid fa-arrow-right-long"></i></span>
+                </div>
+                <div class="modality-card" data-tab-link="video">
+                    <div class="modality-num">03. Video Signature</div>
+                    <h3>Video Forensics</h3>
+                    <p>Verify file container structure, header atom flags, and editor traces to identify alterations.</p>
+                    <span class="modality-arrow"><i class="fa-solid fa-arrow-right-long"></i></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Console Section Anchor -->
+        <div id="console-anchor" style="scroll-margin-top: 100px;"></div>
+
+        <main class="app-main">
+            <!-- Left Column: Input, Loader & Results -->
+            <div class="main-left">
+                
+                <!-- 1. TEXT TAB INPUT CARD -->
+                <section id="input-card-text" class="card input-card tab-content">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-pen-fancy"></i> Analyze SMS / Text <span class="accent-text">Message</span></h2>
+                        <span class="card-subtitle">Analyze language patterns to separate spam from safe messages.</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Sub Mode Toggle -->
+                        <div class="sub-mode-toggle" style="display: flex; gap: 0.25rem; background: #f1f5f9; padding: 0.2rem; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 1rem; max-width: 250px;">
+                            <button type="button" class="btn-sub-mode active" id="mode-direct-text" style="flex: 1; text-align: center; background: #ffffff; border: none; padding: 0.3rem 0.6rem; border-radius: 8px; font-size: 0.72rem; font-weight: 500; color: var(--text-primary); cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.03); transition: var(--transition-fast);">Direct Text</button>
+                            <button type="button" class="btn-sub-mode" id="mode-url-text" style="flex: 1; text-align: center; background: transparent; border: none; padding: 0.3rem 0.6rem; border-radius: 8px; font-size: 0.72rem; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: var(--transition-fast);">Webpage URL</button>
+                        </div>
+
+                        <!-- Presets Container -->
+                        <div class="presets-container" id="presets-section-container">
+                            <span class="preset-label">Quick Templates:</span>
+                            <div class="presets-list">
+                                <button class="btn-preset spam" data-text="URGENT! Your mobile number has been awarded a £2000 bonus prize! Claim now! Call 09066364589. Claim code: KL341.">
+                                    <i class="fa-solid fa-gift"></i> Spam Preset 1
+                                </button>
+                                <button class="btn-preset spam" data-text="WINNER!! As a valued network customer you have been selected to receive a £500 cash prize! To claim text CLAIM to 81010.">
+                                    <i class="fa-solid fa-trophy"></i> Spam Preset 2
+                                </button>
+                                <button class="btn-preset ham" data-text="Hey, are we still good to meet up for lunch today at 1 PM? Let me know.">
+                                    <i class="fa-solid fa-comments"></i> Ham Preset 1
+                                </button>
+                                <button class="btn-preset ham" data-text="No problem, I will finish the homework and send it to you later tonight. Thanks!">
+                                    <i class="fa-solid fa-check"></i> Ham Preset 2
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Direct Text Input Group -->
+                        <div class="input-group" id="text-input-group">
+                            <textarea id="message-input" placeholder="Paste or type your SMS, email or text message here..." maxlength="15000"></textarea>
+                            <div class="char-counter"><span id="char-count">0</span> / 15000</div>
+                        </div>
+
+                        <!-- URL Input Group (hidden by default) -->
+                        <div class="input-group hidden" id="url-input-group">
+                            <input type="url" id="website-url-input" placeholder="Enter webpage URL (e.g., https://example.com/article)..." style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.75rem; font-family: var(--font-body); font-size: 0.82rem; outline: none; background-color: #ffffff; transition: var(--transition-normal);">
+                        </div>
+
+                        <div class="action-row">
+                            <button class="btn btn-secondary clear-btn">
+                                <i class="fa-solid fa-eraser"></i> Clear
+                            </button>
+                            <button id="scan-text-btn" class="btn btn-primary">
+                                <span id="scan-btn-label">Scan Text</span> <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. IMAGE TAB INPUT CARD -->
+                <section id="input-card-image" class="card input-card tab-content hidden">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-upload"></i> Upload Image for Forensic <span class="accent-text">ELA</span></h2>
+                        <span class="card-subtitle">Error Level Analysis (ELA) identifies JPEG resaving noise to spot edited segments.</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Dropzone uploader -->
+                        <div class="upload-dropzone" id="image-dropzone">
+                            <input type="file" id="image-file-input" accept="image/*" class="hidden-file-input">
+                            <div class="dropzone-prompt">
+                                <i class="fa-solid fa-images dropzone-icon"></i>
+                                <p class="primary-prompt">Drag & drop your image here, or <span>browse files</span></p>
+                                <p class="secondary-prompt">Supports JPEG, PNG, WEBP (Max 100MB)</p>
+                            </div>
+                            <div class="file-preview-container hidden" id="image-preview-container">
+                                <img src="" id="image-preview" alt="Uploaded Preview">
+                                <div class="file-details">
+                                    <span class="file-name" id="image-file-name">filename.jpg</span>
+                                    <span class="file-size" id="image-file-size">0 KB</span>
+                                    <button class="btn-remove-file" id="remove-image-btn"><i class="fa-solid fa-xmark"></i> Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-row">
+                            <button class="btn btn-secondary clear-btn">
+                                <i class="fa-solid fa-eraser"></i> Clear
+                            </button>
+                            <button id="scan-image-btn" class="btn btn-primary" disabled>
+                                <span>Analyze Image</span> <i class="fa-solid fa-magnifying-glass-chart"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. VIDEO TAB INPUT CARD -->
+                <section id="input-card-video" class="card input-card tab-content hidden">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-file-video"></i> Upload Video for Forensic <span class="accent-text">Analysis</span></h2>
+                        <span class="card-subtitle">Inspects container structure and encoder atoms to detect software editing signatures.</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Dropzone uploader -->
+                        <div class="upload-dropzone" id="video-dropzone">
+                            <input type="file" id="video-file-input" accept="video/*" class="hidden-file-input">
+                            <div class="dropzone-prompt">
+                                <i class="fa-solid fa-photo-film dropzone-icon"></i>
+                                <p class="primary-prompt">Drag & drop your video here, or <span>browse files</span></p>
+                                <p class="secondary-prompt">Supports MP4, MOV, AVI, MKV (Max 100MB)</p>
+                            </div>
+                            <div class="file-preview-container hidden" id="video-preview-container">
+                                <div class="video-icon-holder"><i class="fa-solid fa-circle-play"></i></div>
+                                <div class="file-details">
+                                    <span class="file-name" id="video-file-name">video.mp4</span>
+                                    <span class="file-size" id="video-file-size">0 MB</span>
+                                    <button class="btn-remove-file" id="remove-video-btn"><i class="fa-solid fa-xmark"></i> Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-row">
+                            <button class="btn btn-secondary clear-btn">
+                                <i class="fa-solid fa-eraser"></i> Clear
+                            </button>
+                            <button id="scan-video-btn" class="btn btn-primary" disabled>
+                                <span>Analyze Video</span> <i class="fa-solid fa-shield-halved"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dynamic Scanning Loader -->
+                <div id="scan-loader" class="card scan-loader-card hidden">
+                    <div class="loader-content">
+                        <div class="pulse-ring"></div>
+                        <div class="scanning-beam"></div>
+                        <p class="loader-text" id="loader-status-text"><i class="fa-solid fa-circle-notch fa-spin"></i> Processing...</p>
+                    </div>
+                </div>
+
+                <!-- 1. TEXT RESULTS VIEW (Hidden initially) -->
+                <section id="results-card-text" class="card results-card hidden">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-square-poll-vertical"></i> Text Analysis <span class="accent-text">Results</span></h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Result Indicator Banner -->
+                        <div class="result-banner" id="text-result-banner">
+                            <div class="result-badge-icon" id="text-result-badge-icon">
+                                <i class="fa-solid fa-circle-question"></i>
+                            </div>
+                            <div class="result-details">
+                                <h3 id="text-result-classification">UNKNOWN</h3>
+                                <p>Confidence Score: <span id="text-result-confidence">0.0%</span></p>
+                            </div>
+                            <div class="confidence-gauge">
+                                <svg width="80" height="80" viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" id="text-result-circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <span class="gauge-percentage" id="text-result-gauge-text">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Feature Map Explanation -->
+                        <div class="explanation-section">
+                            <h4>
+                                <i class="fa-solid fa-eye"></i> Word Contribution Map
+                                <span class="tooltip-trigger">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <span class="tooltip-text">Red-highlighted words indicate strong indicators of Spam. Green words indicate Ham signals. Intensity reflects score.</span>
+                                </span>
+                            </h4>
+                            <p class="explanation-guide">Hover over highlighted words to see their exact importance score.</p>
+                            <div class="highlighted-text-box" id="highlighted-text-container"></div>
+                            
+                            <!-- Legend -->
+                            <div class="legend-container">
+                                <span class="legend-item"><span class="legend-color spam-high"></span> Strongly Spam</span>
+                                <span class="legend-item"><span class="legend-color spam-low"></span> Mildly Spam</span>
+                                <span class="legend-item"><span class="legend-color neutral"></span> Neutral</span>
+                                <span class="legend-item"><span class="legend-color ham-low"></span> Mildly Ham</span>
+                                <span class="legend-item"><span class="legend-color ham-high"></span> Strongly Ham</span>
+                            </div>
+                        </div>
+
+                        <!-- Feedback -->
+                        <div class="feedback-container" id="text-feedback-container">
+                            <span class="feedback-prompt">Is this prediction correct?</span>
+                            <div class="feedback-buttons">
+                                <button class="btn btn-feedback btn-feedback-yes" data-type="text" data-correct="true">
+                                    <i class="fa-solid fa-thumbs-up"></i> Yes, Correct
+                                </button>
+                                <button class="btn btn-feedback btn-feedback-no" data-type="text" data-correct="false">
+                                    <i class="fa-solid fa-thumbs-down"></i> No, Incorrect
+                                </button>
+                            </div>
+                            <div class="feedback-thanks hidden"><i class="fa-solid fa-heart"></i> Thank you! Logs updated.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. IMAGE RESULTS VIEW (Hidden initially) -->
+                <section id="results-card-image" class="card results-card hidden">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-file-waveform"></i> Image ELA Forensics <span class="accent-text">Results</span></h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Result Indicator Banner -->
+                        <div class="result-banner" id="image-result-banner">
+                            <div class="result-badge-icon" id="image-result-badge-icon">
+                                <i class="fa-solid fa-circle-question"></i>
+                            </div>
+                            <div class="result-details">
+                                <h3 id="image-result-classification">UNKNOWN</h3>
+                                <p>Authenticity Check Score: <span id="image-result-confidence">0.0%</span></p>
+                            </div>
+                            <div class="confidence-gauge">
+                                <svg width="80" height="80" viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" id="image-result-circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <span class="gauge-percentage" id="image-result-gauge-text">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- ELA Split Images -->
+                        <div class="forensic-images-container">
+                            <div class="forensic-image-box">
+                                <span class="img-label">Original Image</span>
+                                <div class="img-wrapper">
+                                    <img src="" id="img-original-result" alt="Original Upload">
+                                </div>
+                            </div>
+                            <div class="forensic-image-box">
+                                <span class="img-label">
+                                    Error Level Analysis Map
+                                    <span class="tooltip-trigger">
+                                        <i class="fa-solid fa-circle-info"></i>
+                                        <span class="tooltip-text">Brighter white/colored pixels indicate higher error rates (areas resaved at different compression levels), suggesting digital modifications or edits.</span>
+                                    </span>
+                                </span>
+                                <div class="img-wrapper ela-visualizer">
+                                    <img src="" id="img-ela-result" alt="ELA Map">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metadata Grid -->
+                        <div class="explanation-section">
+                            <h4><i class="fa-solid fa-info-circle"></i> Image Metadata & Forensic Findings</h4>
+                            <div class="forensic-metadata-grid" id="image-metadata-grid">
+                                <!-- Dynamic metadata details -->
+                            </div>
+                        </div>
+
+                        <!-- Feedback -->
+                        <div class="feedback-container" id="image-feedback-container">
+                            <span class="feedback-prompt">Is this forensic check correct?</span>
+                            <div class="feedback-buttons">
+                                <button class="btn btn-feedback btn-feedback-yes" data-type="image" data-correct="true">
+                                    <i class="fa-solid fa-thumbs-up"></i> Yes, Correct
+                                </button>
+                                <button class="btn btn-feedback btn-feedback-no" data-type="image" data-correct="false">
+                                    <i class="fa-solid fa-thumbs-down"></i> No, Incorrect
+                                </button>
+                            </div>
+                            <div class="feedback-thanks hidden"><i class="fa-solid fa-heart"></i> Thank you! Logs updated.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. VIDEO RESULTS VIEW (Hidden initially) -->
+                <section id="results-card-video" class="card results-card hidden">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-circle-nodes"></i> Video Forensics <span class="accent-text">Results</span></h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Result Indicator Banner -->
+                        <div class="result-banner" id="video-result-banner">
+                            <div class="result-badge-icon" id="video-result-badge-icon">
+                                <i class="fa-solid fa-circle-question"></i>
+                            </div>
+                            <div class="result-details">
+                                <h3 id="video-result-classification">UNKNOWN</h3>
+                                <p>Authenticity Check Score: <span id="video-result-confidence">0.0%</span></p>
+                            </div>
+                            <div class="confidence-gauge">
+                                <svg width="80" height="80" viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" id="video-result-circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <span class="gauge-percentage" id="video-result-gauge-text">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Video Metadata Grid -->
+                        <div class="explanation-section">
+                            <h4><i class="fa-solid fa-magnifying-glass"></i> Container Metadata & Software Signatures</h4>
+                            <div class="forensic-metadata-grid" id="video-metadata-grid">
+                                <!-- Dynamic video details -->
+                            </div>
+                        </div>
+
+                        <!-- Feedback -->
+                        <div class="feedback-container" id="video-feedback-container">
+                            <span class="feedback-prompt">Is this forensic check correct?</span>
+                            <div class="feedback-buttons">
+                                <button class="btn btn-feedback btn-feedback-yes" data-type="video" data-correct="true">
+                                    <i class="fa-solid fa-thumbs-up"></i> Yes, Correct
+                                </button>
+                                <button class="btn btn-feedback btn-feedback-no" data-type="video" data-correct="false">
+                                    <i class="fa-solid fa-thumbs-down"></i> No, Incorrect
+                                </button>
+                            </div>
+                            <div class="feedback-thanks hidden"><i class="fa-solid fa-heart"></i> Thank you! Logs updated.</div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Right Column: Performance Stats & Log History -->
+            <div class="main-right">
+                
+                <!-- Performance Statistics Dashboard -->
+                <section id="dashboard-anchor" class="card dashboard-card" style="scroll-margin-top: 100px;">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-pie"></i> Forensic <span class="accent-text">Dashboard</span></h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Stats Grid -->
+                        <div class="stats-grid" id="stats-dashboard-grid">
+                            <div class="stat-box">
+                                <div class="stat-icon f1-icon"><i class="fa-solid fa-database"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="val-total-scans">0</span>
+                                    <span class="stat-label" id="lbl-total-scans">Total Scans</span>
+                                </div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-icon accuracy-icon"><i class="fa-solid fa-bullseye"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="val-system-accuracy">98.0%</span>
+                                    <span class="stat-label" id="lbl-system-accuracy">Model F1</span>
+                                </div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-icon feedback-stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="val-user-feedback-acc">N/A</span>
+                                    <span class="stat-label">User Review Acc.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modality-specific metrics panel -->
+                        <div id="metrics-panel-text" class="modality-metrics-panel">
+                            <div class="confusion-matrix-section">
+                                <h4>Confusion Matrix (Text Classifier Test Partition)</h4>
+                                <div class="confusion-matrix-grid">
+                                    <div class="cm-label-top">Predicted Ham</div>
+                                    <div class="cm-label-top">Predicted Spam</div>
+                                    
+                                    <div class="cm-label-side">Actual Ham</div>
+                                    <div class="cm-cell tn" id="cm-tn">
+                                        <span class="cm-cell-val">0</span>
+                                        <span class="cm-cell-lbl">TN</span>
+                                    </div>
+                                    <div class="cm-cell fp" id="cm-fp">
+                                        <span class="cm-cell-val">0</span>
+                                        <span class="cm-cell-lbl">FP</span>
+                                    </div>
+                                    
+                                    <div class="cm-label-side">Actual Spam</div>
+                                    <div class="cm-cell fn" id="cm-fn">
+                                        <span class="cm-cell-val">0</span>
+                                        <span class="cm-cell-lbl">FN</span>
+                                    </div>
+                                    <div class="cm-cell tp" id="cm-tp">
+                                        <span class="cm-cell-val">0</span>
+                                        <span class="cm-cell-lbl">TP</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image ELA Explanation -->
+                        <div id="metrics-panel-image" class="modality-metrics-panel hidden">
+                            <div class="forensic-edu-card">
+                                <h5><i class="fa-solid fa-graduation-cap"></i> ELA Education</h5>
+                                <p>JPEG images use lossy compression. When an image is resaved, the entire image compresses at the same rate. If part of the image is modified (e.g. photoshopped), that segment will compress differently, showing higher brightness variance in the Error Level Analysis map.</p>
+                            </div>
+                        </div>
+
+                        <!-- Video Forensics Explanation -->
+                        <div id="metrics-panel-video" class="modality-metrics-panel hidden">
+                            <div class="forensic-edu-card">
+                                <h5><i class="fa-solid fa-graduation-cap"></i> Container Forensic Science</h5>
+                                <p>Standard cameras (iphones, Androids, DSLRs) encode videos with standard tags (e.g. Apple QuickTime). Exporting a video from Premiere, After Effects, CapCut, or converting with FFmpeg inserts specific binary signature headers (atoms) and resets metadata structure. Binary container forensic analysis checks for these signatures.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- History Logs Card -->
+                <section class="card history-card">
+                    <div class="card-header">
+                        <div class="header-split">
+                            <h2><i class="fa-solid fa-clock-rotate-left"></i> <span id="history-title-label">Text</span> Log History</h2>
+                            <button id="clear-history-btn" class="btn-clear-history" title="Clear all log history">
+                                <i class="fa-solid fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="history-table-wrapper">
+                            <table class="history-table">
+                                <thead id="history-table-head">
+                                    <!-- Dynamic headers depending on active tab -->
+                                </thead>
+                                <tbody id="history-rows">
+                                    <!-- Dynamic rows will be injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>SentryMedia Forensic Verification Platform &copy; 2026. SQLite Database Logging Enabled.</p>
+        </footer>
+    </div>
+
+    <!-- Main JS Controller -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
